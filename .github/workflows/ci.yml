@@ -7,20 +7,18 @@ on:
     branches: [main]
 
 jobs:
-  install:
+  validate:
     runs-on: ubuntu-latest
+    # Keep every stage in one job so checkout and installed dependencies are available throughout.
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
+          cache: npm
       - name: Install dependencies
-        run: npm install   # BUG 1 — should be npm ci
-
-  test:
-    runs-on: ubuntu-latest
-    # BUG 2 — missing needs: install, so test runs in parallel with install
-    # BUG 3 — no checkout or npm ci step, so node_modules is empty on this fresh machine
-    steps:
+        run: npm ci
+      - name: Lint
+        run: npm run lint
       - name: Run tests
-        run: npm test
+        run: npm test -- --runInBand
