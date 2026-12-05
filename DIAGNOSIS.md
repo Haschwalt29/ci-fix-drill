@@ -29,4 +29,6 @@ The repository's GitHub Actions API showed no workflow runs after the recovery b
 
 ## Workflow configuration found during investigation
 
-The original `test` job had no checkout or dependency-install step and ran independently from the `install` job. GitHub Actions jobs do not share their filesystem, so that job could not use the first job's checkout or installed dependencies. The workflow now performs checkout, clean installation, lint, and tests in one job. A GitHub-hosted run still needs to be triggered and confirmed because no run was available through the Actions API during this investigation.
+The original push filter was `branches: ['*']`, which does not match branch names containing `/`, such as `fix/ci-pipeline-recovery`. The exact message on the GitHub Actions page was `There are no workflow runs yet.` The push filter now uses `**` so the requested branch triggers the workflow.
+
+The original `test` job also had no checkout or dependency-install step and ran independently from the `install` job. GitHub Actions jobs do not share their filesystem, so that job could not use the first job's checkout or installed dependencies. The workflow now performs checkout, clean installation, lint, and tests in one job. Since no workflow ran before the filter was corrected, there are no GitHub-hosted failed-step logs to quote; the test and install errors above are exact local reproductions.
